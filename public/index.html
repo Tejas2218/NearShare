@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0e14">
+    <title>LANVault — Local Media & File Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-name">LANVault</span>
+                    <span class="brand-status"><span class="status-dot"></span><span id="sidebarHostLabel">LAN Online</span></span>
+                </div>
+            </div>
+
+            <nav class="nav-list">
+                <button class="nav-item active" data-tab="files" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                    <span>All Files</span>
+                    <span class="nav-count" id="countFiles">—</span>
+                </button>
+                <button class="nav-item" data-tab="video" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+                    <span>Videos & Movies</span>
+                    <span class="nav-count" id="countVideos">—</span>
+                </button>
+                <button class="nav-item" data-tab="image" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span>Photos</span>
+                    <span class="nav-count" id="countImages">—</span>
+                </button>
+                <button class="nav-item" data-tab="audio" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <span>Music</span>
+                    <span class="nav-count" id="countAudio">—</span>
+                </button>
+                <button class="nav-item" data-tab="documents" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+                    <span>Docs & Code</span>
+                    <span class="nav-count" id="countDocs">—</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="storage-card">
+                    <div class="storage-head">
+                        <span>Vault Storage</span>
+                        <span id="storagePercent">—</span>
+                    </div>
+                    <div class="storage-bar">
+                        <div class="storage-bar-fill" id="storageBarFill"></div>
+                    </div>
+                    <div class="storage-meta" id="storageMeta">Calculating space…</div>
+                </div>
+
+                <button id="sidebarConnectBtn" class="btn btn-connect-sidebar" type="button">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+                    <span>Connect Device</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-area">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <button id="menuBtn" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                </button>
+
+                <div class="search-wrap">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input type="text" id="searchBox" placeholder="Search files, movies, photos… ( / )" autocomplete="off" spellcheck="false">
+                    <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search">✕</button>
+                </div>
+
+                <div class="topbar-actions">
+                    <button id="uploadBtn" class="btn btn-primary" type="button" title="Upload files to current folder">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span class="btn-label">Upload</span>
+                    </button>
+                    <input type="file" id="fileUploadInput" multiple hidden>
+
+                    <button id="newFolderBtn" class="btn btn-secondary" type="button" title="Create new folder">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></svg>
+                        <span class="btn-label">New Folder</span>
+                    </button>
+
+                    <button id="topConnectBtn" class="btn btn-ghost desktop-ip-pill" type="button" title="Connect another device on your LAN">
+                        <span class="status-dot"></span>
+                        <span id="topIpText">LAN Info</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Secondary View Toolbar -->
+            <div class="subbar">
+                <div class="subbar-left">
+                    <button id="backBtn" class="icon-btn back-btn" type="button" title="Go up one folder" aria-label="Go back">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <nav id="breadcrumb" class="breadcrumb" aria-label="Breadcrumb"></nav>
+                </div>
+
+                <div class="subbar-right">
+                    <select id="sortSelect" class="control-select" aria-label="Sort items">
+                        <option value="name">Name (A–Z)</option>
+                        <option value="newest">Newest first</option>
+                        <option value="oldest">Oldest first</option>
+                        <option value="size">Largest first</option>
+                    </select>
+
+                    <button id="hiddenToggleBtn" class="icon-btn" type="button" title="Show/hide system files" aria-label="Toggle hidden files">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+
+                    <div class="view-toggle" role="group" aria-label="Layout view">
+                        <button id="gridViewBtn" class="view-btn active" type="button" title="Grid view" aria-label="Grid view">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                        </button>
+                        <button id="listViewBtn" class="view-btn" type="button" title="List view" aria-label="List view">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+                        </button>
+                    </div>
+
+                    <button id="refreshBtn" class="icon-btn" type="button" title="Refresh" aria-label="Refresh">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Chips (for Media views & search) -->
+            <div id="filterChips" class="filter-chips hidden"></div>
+
+            <!-- Main File / Media Area -->
+            <main class="content">
+                <div id="summaryBar" class="summary-bar hidden"></div>
+                <section id="fileContainer" class="file-grid" aria-live="polite"></section>
+                <div id="loadMoreWrap" class="load-more-wrap hidden">
+                    <button id="loadMoreBtn" class="btn btn-secondary" type="button">Load more</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Drag & Drop Upload Overlay -->
+    <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-box">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <h2>Drop files to upload to LANVault</h2>
+            <p id="dropTargetLabel">Current folder</p>
+        </div>
+    </div>
+
+    <!-- Floating Upload Progress Queue -->
+    <div id="uploadPanel" class="upload-panel hidden">
+        <div class="upload-panel-head">
+            <span id="uploadPanelTitle">Uploads</span>
+            <button id="closeUploadPanel" class="icon-btn tiny" type="button" aria-label="Close uploads">✕</button>
+        </div>
+        <div id="uploadList" class="upload-list"></div>
+    </div>
+
+    <!-- Persistent Bottom Audio Player Dock -->
+    <div id="audioDock" class="audio-dock hidden" role="region" aria-label="Audio player">
+        <div class="audio-info">
+            <div class="audio-art">♪</div>
+            <div class="audio-meta">
+                <div id="audioTitle" class="audio-title">—</div>
+                <div id="audioSub" class="audio-sub">—</div>
+            </div>
+        </div>
+        <div class="audio-center">
+            <div class="audio-controls">
+                <button id="audioPrevBtn" class="icon-btn tiny" type="button" title="Previous">⏮</button>
+                <button id="audioPlayBtn" class="audio-play-btn" type="button" title="Play/Pause">▶</button>
+                <button id="audioNextBtn" class="icon-btn tiny" type="button" title="Next">⏭</button>
+                <button id="audioLoopBtn" class="icon-btn tiny" type="button" title="Repeat">🔁</button>
+            </div>
+            <div class="audio-progress-row">
+                <span id="audioCurrent">0:00</span>
+                <input type="range" id="audioSeek" min="0" max="100" value="0" step="0.1" aria-label="Audio seek">
+                <span id="audioDuration">0:00</span>
+            </div>
+        </div>
+        <div class="audio-right">
+            <input type="range" id="audioVolume" min="0" max="1" step="0.02" value="1" aria-label="Audio volume">
+            <a id="audioDownload" class="icon-btn tiny" title="Download" download>↓</a>
+            <button id="audioCloseBtn" class="icon-btn tiny" type="button" title="Close player">✕</button>
+        </div>
+        <audio id="audioEl" preload="metadata"></audio>
+    </div>
+
+    <!-- =====================================
+         CINEMA VIDEO / MOVIE PLAYER MODAL
+    ===================================== -->
+    <div id="videoModal" class="video-modal hidden" role="dialog" aria-modal="true" aria-label="Video player">
+        <div id="playerShell" class="player-shell">
+            <!-- Top Overlay Bar -->
+            <div class="player-topbar">
+                <div class="player-title-wrap">
+                    <button id="closeVideoBtn" class="player-icon-btn" type="button" title="Close (Esc)" aria-label="Close player">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <div class="player-titles">
+                        <div id="videoTitle" class="player-title">Video Title</div>
+                        <div id="videoMeta" class="player-meta">—</div>
+                    </div>
+                </div>
+                <div class="player-top-actions">
+                    <button id="copyStreamUrlBtn" class="player-pill-btn" type="button" title="Copy direct stream URL for VLC / MX Player / TV">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>VLC / Stream URL</span>
+                    </button>
+                    <a id="videoDownloadBtn" class="player-icon-btn" title="Download video" aria-label="Download video" download>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </a>
+                    <button id="togglePlaylistBtn" class="player-icon-btn" type="button" title="Up Next Playlist (P)" aria-label="Toggle playlist">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="15" y2="18"/><path d="m17 16 4 2.5-4 2.5z"/></svg>
+                    </button>
+                    <button id="shortcutsBtn" class="player-icon-btn" type="button" title="Keyboard shortcuts (?)" aria-label="Shortcuts">
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Stage -->
+            <div id="videoStage" class="video-stage">
+                <video id="videoEl" playsinline preload="metadata" crossorigin="anonymous"></video>
+
+                <!-- Buffering Spinner -->
+                <div id="videoSpinner" class="video-spinner hidden" aria-label="Buffering">
+                    <div class="spinner-ring"></div>
+                </div>
+
+                <!-- Center Feedback Toast (Play / Pause / ±10s / Speed / Volume) -->
+                <div id="videoHudBadge" class="video-hud-badge hidden"></div>
+
+                <!-- Double-tap visual zones for touch devices -->
+                <div id="tapZoneLeft" class="tap-zone left"><span>⟲ 10s</span></div>
+                <div id="tapZoneRight" class="tap-zone right"><span>10s ⟳</span></div>
+
+                <!-- Resume Watching Banner -->
+                <div id="resumeBanner" class="resume-banner hidden">
+                    <span id="resumeText">Resume where you left off?</span>
+                    <button id="resumeYesBtn" class="btn btn-primary btn-sm" type="button">Resume</button>
+                    <button id="resumeNoBtn" class="btn btn-secondary btn-sm" type="button">Start Over</button>
+                </div>
+
+                <!-- Codec / Playback Error Fallback -->
+                <div id="videoErrorOverlay" class="video-error-overlay hidden">
+                    <div class="video-error-card">
+                        <div class="video-error-icon">⚠️</div>
+                        <h3 id="videoErrorTitle">This video format can't play directly in your browser</h3>
+                        <p id="videoErrorDesc">Some MKV/AVI movies use audio/video codecs (like AC3, DTS, or HEVC) that browsers restrict. You can stream it without downloading using VLC, MX Player, or Infuse.</p>
+                        <div class="video-error-actions">
+                            <button id="errCopyUrlBtn" class="btn btn-primary" type="button">Copy Stream URL for VLC</button>
+                            <a id="errVlcDeepLink" class="btn btn-secondary" href="#">Open in VLC App</a>
+                            <a id="errDownloadBtn" class="btn btn-ghost" download>Download File</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyboard Shortcuts Popover -->
+                <div id="shortcutsPopover" class="shortcuts-popover hidden">
+                    <div class="shortcuts-head">
+                        <span>Keyboard Shortcuts</span>
+                        <button id="closeShortcutsBtn" class="icon-btn tiny" type="button">✕</button>
+                    </div>
+                    <div class="shortcuts-grid">
+                        <kbd>Space / K</kbd><span>Play / Pause</span>
+                        <kbd>← / →</kbd><span>Seek −10s / +10s</span>
+                        <kbd>J / L</kbd><span>Seek −10s / +10s</span>
+                        <kbd>↑ / ↓</kbd><span>Volume +5% / −5%</span>
+                        <kbd>M</kbd><span>Mute / Unmute</span>
+                        <kbd>F</kbd><span>Fullscreen</span>
+                        <kbd>C</kbd><span>Subtitles On/Off</span>
+                        <kbd>N / B</kbd><span>Next / Previous video</span>
+                        <kbd>&lt; / &gt;</kbd><span>Speed slower / faster</span>
+                        <kbd>P</kbd><span>Toggle Playlist</span>
+                        <kbd>I</kbd><span>Picture-in-Picture</span>
+                        <kbd>Esc</kbd><span>Close player</span>
+                    </div>
+                </div>
+
+                <!-- Playlist Sidebar -->
+                <aside id="playlistDrawer" class="playlist-drawer hidden">
+                    <div class="playlist-head">
+                        <div>
+                            <div class="playlist-title">Up Next</div>
+                            <div id="playlistCount" class="playlist-count">0 videos</div>
+                        </div>
+                        <label class="autoplay-toggle" title="Auto-play next video when finished">
+                            <input type="checkbox" id="autoplayNextToggle" checked>
+                            <span>Autoplay</span>
+                        </label>
+                    </div>
+                    <div id="playlistItems" class="playlist-items"></div>
+                </aside>
+            </div>
+
+            <!-- Bottom Player Controls -->
+            <div class="player-controls">
+                <!-- Seek Bar -->
+                <div id="seekBar" class="seek-bar" role="slider" aria-label="Seek timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                    <div id="seekTooltip" class="seek-tooltip hidden">0:00</div>
+                    <div class="seek-track">
+                        <div id="seekBuffered" class="seek-buffered"></div>
+                        <div id="seekPlayed" class="seek-played"></div>
+                        <div id="seekThumb" class="seek-thumb"></div>
+                    </div>
+                </div>
+
+                <div class="controls-row">
+                    <div class="controls-left">
+                        <button id="vidPrevBtn" class="ctrl-btn" type="button" title="Previous video (B)" aria-label="Previous video">
+                            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+                        </button>
+                        <button id="vidPlayBtn" class="ctrl-btn ctrl-play" type="button" title="Play/Pause (Space)" aria-label="Play or pause">
+                            <svg id="playIcon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                            <svg id="pauseIcon" class="hidden" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                        </button>
+                        <button id="vidNextBtn" class="ctrl-btn" type="button" title="Next video (N)" aria-label="Next video">
+                            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+
+                        <button id="vidSkipBackBtn" class="ctrl-btn skip-btn" type="button" title="Back 10s (←)">-10</button>
+                        <button id="vidSkipFwdBtn" class="ctrl-btn skip-btn" type="button" title="Forward 10s (→)">+10</button>
+
+                        <div class="volume-wrap">
+                            <button id="vidMuteBtn" class="ctrl-btn" type="button" title="Mute (M)" aria-label="Mute">
+                                <svg id="volHighIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                                <svg id="volMuteIcon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                            </button>
+                            <input type="range" id="vidVolume" class="volume-slider" min="0" max="1" step="0.02" value="1" aria-label="Volume">
+                        </div>
+
+                        <button id="timeDisplay" class="time-display" type="button" title="Click to toggle remaining time">0:00 / 0:00</button>
+                    </div>
+
+                    <div class="controls-right">
+                        <button id="vidSubBtn" class="ctrl-btn ctrl-text" type="button" title="Subtitles / Captions (C)">CC</button>
+                        <input type="file" id="subFileInput" accept=".srt,.vtt" hidden>
+
+                        <div class="speed-menu-wrap">
+                            <button id="vidSpeedBtn" class="ctrl-btn ctrl-text" type="button" title="Playback speed">1×
+                            </button>
+                            <div id="speedMenu" class="speed-menu hidden">
+                                <button data-speed="0.25" type="button">0.25×</button>
+                                <button data-speed="0.5" type="button">0.5×</button>
+                                <button data-speed="0.75" type="button">0.75×</button>
+                                <button data-speed="1" class="active" type="button">1× Normal</button>
+                                <button data-speed="1.25" type="button">1.25×</button>
+                                <button data-speed="1.5" type="button">1.5×</button>
+                                <button data-speed="1.75" type="button">1.75×</button>
+                                <button data-speed="2" type="button">2×</button>
+                            </div>
+                        </div>
+
+                        <button id="vidFitBtn" class="ctrl-btn ctrl-text" type="button" title="Video fit / aspect mode">Fit</button>
+
+                        <button id="vidLoopBtn" class="ctrl-btn" type="button" title="Loop video" aria-label="Loop video">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        </button>
+
+                        <button id="vidPipBtn" class="ctrl-btn" type="button" title="Picture-in-Picture (I)" aria-label="Picture in Picture">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"/></svg>
+                        </button>
+
+                        <button id="vidFullscreenBtn" class="ctrl-btn" type="button" title="Fullscreen (F)" aria-label="Fullscreen">
+                            <svg id="fsEnterIcon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                            <svg id="fsExitIcon" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================
+         PHOTO LIGHTBOX GALLERY MODAL
+    ===================================== -->
+    <div id="imageModal" class="image-modal hidden" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <div class="img-topbar">
+            <div class="img-meta-group">
+                <div id="imgName" class="img-name">Photo</div>
+                <div id="imgCounter" class="img-counter">1 / 1</div>
+            </div>
+            <div class="img-actions">
+                <button id="imgZoomOutBtn" class="player-icon-btn" type="button" title="Zoom out (−)">−</button>
+                <button id="imgZoomResetBtn" class="player-pill-btn" type="button" title="Reset zoom">100%</button>
+                <button id="imgZoomInBtn" class="player-icon-btn" type="button" title="Zoom in (+)">+</button>
+                <button id="imgRotateBtn" class="player-icon-btn" type="button" title="Rotate 90° (R)">↻</button>
+                <button id="imgSlideshowBtn" class="player-pill-btn" type="button" title="Slideshow">▶ Slideshow</button>
+                <a id="imgDownloadBtn" class="player-icon-btn" title="Download photo" download>↓</a>
+                <button id="closeImageBtn" class="player-icon-btn" type="button" title="Close (Esc)">✕</button>
+            </div>
+        </div>
+
+        <button id="prevImageBtn" class="img-nav prev" type="button" aria-label="Previous photo">❮</button>
+        <div id="imgStage" class="img-stage">
+            <img id="viewerImage" src="" alt="Photo preview" draggable="false">
+        </div>
+        <button id="nextImageBtn" class="img-nav next" type="button" aria-label="Next photo">❯</button>
+
+        <div id="thumbStrip" class="thumb-strip" aria-label="Photo thumbnails"></div>
+    </div>
+
+    <!-- =====================================
+         DOCUMENT / PDF / CODE VIEWER MODAL
+    ===================================== -->
+    <div id="docModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="File preview">
+        <div class="doc-dialog">
+            <div class="dialog-header">
+                <div class="doc-title-group">
+                    <span id="docName" class="dialog-title">Document</span>
+                    <span id="docMeta" class="doc-meta"></span>
+                </div>
+                <div class="doc-actions">
+                    <button id="docWrapBtn" class="btn btn-secondary btn-sm hidden" type="button">Wrap</button>
+                    <button id="docCopyBtn" class="btn btn-secondary btn-sm hidden" type="button">Copy</button>
+                    <a id="docOpenTabBtn" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Open</a>
+                    <a id="docDownloadBtn" class="btn btn-primary btn-sm" download>Download</a>
+                    <button id="closeDocBtn" class="icon-btn tiny" type="button" aria-label="Close">✕</button>
+                </div>
+            </div>
+            <div id="docBody" class="doc-body"></div>
+        </div>
+    </div>
+
+    <!-- =====================================
+         CONNECT DEVICE MODAL
+    ===================================== -->
+    <div id="connectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Connect devices">
+        <div class="dialog-card connect-card">
+            <div class="dialog-header">
+                <span class="dialog-title">Connect Any Device on LAN</span>
+                <button id="closeConnectBtn" class="icon-btn tiny" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-content">
+                <p class="dialog-sub">Make sure your phone, tablet, smart TV, or laptop is connected to the <strong>same Wi-Fi / LAN</strong>, then open one of these addresses in its browser:</p>
+                <div id="lanUrlList" class="lan-url-list"></div>
+
+                <div class="connect-info-grid">
+                    <div class="connect-tip">
+                        <strong>📱 Phones & Tablets</strong>
+                        <p>Open Chrome / Safari and type the URL above. Add it to your Home Screen for an app-like experience.</p>
+                    </div>
+                    <div class="connect-tip">
+                        <strong>📺 Smart TV / VLC</strong>
+                        <p>Use the TV browser, or copy any movie's <em>Stream URL</em> into VLC, MX Player, or Nova Player for MKV/AC3 support.</p>
+                    </div>
+                </div>
+
+                <div id="connectServerMeta" class="connect-meta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================
+         SIMPLE INPUT / CONFIRM DIALOG
+    ===================================== -->
+    <div id="promptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="dialog-card small-card">
+            <div class="dialog-header">
+                <span id="promptTitle" class="dialog-title">Action</span>
+                <button id="closePromptBtn" class="icon-btn tiny" type="button" aria-label="Close">✕</button>
+            </div>
+            <form id="promptForm" class="dialog-content">
+                <p id="promptMessage" class="dialog-sub"></p>
+                <input id="promptInput" class="dialog-input" type="text" autocomplete="off">
+                <div class="dialog-actions-row">
+                    <button id="promptCancelBtn" class="btn btn-secondary" type="button">Cancel</button>
+                    <button id="promptConfirmBtn" class="btn btn-primary" type="submit">Confirm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

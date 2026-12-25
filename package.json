@@ -1,0 +1,24 @@
+{
+  "name": "lanvault",
+  "version": "2.0.0",
+  "description": "Local network file sharing, photo gallery, and lag-free video streaming vault",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "lan",
+    "file-sharing",
+    "media-player",
+    "video-streaming",
+    "gallery"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.2.1",
+    "mime": "^4.1.0"
+  }
+}
