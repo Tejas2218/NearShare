@@ -11,10 +11,29 @@ const app = express();
 
 const PORT = Number(process.env.PORT) || 8000;
 const HOST = "0.0.0.0";
-const ROOT_FOLDER = path.resolve(process.env.SHARED_DIR || "D:\\Server_Files");
-const WATCH_STATE_FILE = path.join(__dirname, ".watch-state.json");
 const IS_WIN = process.platform === "win32";
+const DEFAULT_SHARED_DIR = IS_WIN
+    ? "D:\\Server_Files"
+    : "/storage/emulated/0/NearShare";
+const customSharedDir = process.env.SHARED_DIR && process.env.SHARED_DIR.trim();
+const ROOT_FOLDER = path.resolve(customSharedDir || DEFAULT_SHARED_DIR);
+const WATCH_STATE_FILE = path.join(__dirname, ".watch-state.json");
 const ROOT_NORMALIZED = IS_WIN ? ROOT_FOLDER.toLowerCase() : ROOT_FOLDER;
+
+// Ensure shared folder exists on startup
+try {
+    if (!fs.existsSync(ROOT_FOLDER)) {
+        fs.mkdirSync(ROOT_FOLDER, { recursive: true });
+        console.log(`Created shared folder: ${ROOT_FOLDER}`);
+    }
+} catch (err) {
+    console.error(`WARNING: Unable to create shared folder "${ROOT_FOLDER}": ${err.message}`);
+    if (!IS_WIN) {
+        console.error(
+            "On Android/Termux, run `termux-setup-storage` and grant storage permission, or set SHARED_DIR to a writable path."
+        );
+    }
+}
 const MAX_RANGE_CHUNK = 8 * 1024 * 1024; // 8 MB chunks for smooth seeking & low RAM/disk contention
 const MAX_TEXT_PREVIEW_BYTES = 512 * 1024; // 512 KB cap for in-browser code/text preview
 const CACHE_TTL_MS = 60 * 1000; // 1 minute vault index cache
@@ -257,7 +276,13 @@ function getUniqueFilePath(dirPath, fileName) {
 }
 
 function getLanUrls() {
-    const interfaces = os.networkInterfaces();
+    let interfaces = {};
+    try {
+        interfaces = os.networkInterfaces() || {};
+    } catch {
+        // Android 11+ / restricted environments may block netlink access
+        return [];
+    }
     const urls = [];
 
     for (const [name, addrs] of Object.entries(interfaces)) {
@@ -1193,7 +1218,7 @@ app.post("/api/rename", (req, res) => {
         const newPath = path.join(path.dirname(oldPath), newName);
         if (!isInsideRoot(newPath)) return res.status(403).json({ error: "Access denied" });
 
-        const isCaseOnlyRename = oldPath.toLowerCase() === newPath.toLowerCase() && oldPath !== newPath;
+        const isCaseOnlyRename = IS_WIN && oldPath.toLowerCase() === newPath.toLowerCase() && oldPath !== newPath;
         if (!isCaseOnlyRename && fs.existsSync(newPath)) {
             return res.status(409).json({ error: "An item with that name already exists" });
         }
@@ -1223,7 +1248,8 @@ app.delete("/api/delete", (req, res) => {
 
         const targetPath = resolveSafePath(targetRel);
         if (!targetPath) return res.status(403).json({ error: "Access denied" });
-        if (path.resolve(targetPath).toLowerCase() === ROOT_NORMALIZED) {
+        const targetNorm = IS_WIN ? path.resolve(targetPath).toLowerCase() : path.resolve(targetPath);
+        if (targetNorm === ROOT_NORMALIZED) {
             return res.status(403).json({ error: "Cannot delete root folder" });
         }
         if (!fs.existsSync(targetPath)) return res.status(404).json({ error: "Item not found" });
@@ -1250,8 +1276,9 @@ app.listen(PORT, HOST, () => {
     console.log("================================================");
     console.log("              LANVault v2.0                     ");
     console.log("================================================");
+    console.log(`Platform      : ${process.platform}`);
     console.log(`Shared folder : ${ROOT_FOLDER}`);
-    console.log(`Exists        : ${fs.existsSync(ROOT_FOLDER) ? "Yes" : "NO (please create it)"}`);
+    console.log(`Exists        : ${fs.existsSync(ROOT_FOLDER) ? "Yes" : "NO (check permissions or SHARED_DIR)"}`);
     console.log(`FFmpeg        : ${ffmpegAvailable ? "Available" : "Not found (direct streaming active)"}`);
     console.log(`Local URL     : http://localhost:${PORT}`);
     if (urls.length > 0) {
